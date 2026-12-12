@@ -70,7 +70,12 @@ jobs:
 
       - name: Install Tauri Linux system dependencies
         run: |
-          sudo apt-get update
+          # 本 step 需要的 Tauri Linux 依赖全部来自 Ubuntu 官方源；runner 镜像预置的
+          # packages.microsoft.com 源与本 job 无关，却会在上游偶发 403 / "no longer signed"
+          # 时让 apt-get update 整体失败，把 Rust 检查误判为红（run 48921414716 即此情况）。
+          # 因此先剔除引用该域的 source 文件，再更新索引。
+          sudo bash -c "grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d/ 2>/dev/null | xargs -r rm -f"
+          sudo apt-get update -o Acquire::Retries=3
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
       - name: Cache cargo
