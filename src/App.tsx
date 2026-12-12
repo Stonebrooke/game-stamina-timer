@@ -16,6 +16,7 @@ export default function App() {
   const loading = useTimers(s => s.loading);
   const error = useTimers(s => s.error);
   const load = useTimers(s => s.load);
+  const refresh = useTimers(s => s.refresh);
   const add = useTimers(s => s.add);
   const update = useTimers(s => s.update);
   const remove = useTimers(s => s.remove);
@@ -135,8 +136,14 @@ export default function App() {
               setFormOpen(true);
             }}
             onEdit={t => {
-              setEditing(t);
-              setFormOpen(true);
+              // 后端通知线程只推进持久化游标、不推前端；打开编辑前静默拉一次最新值，
+              // 否则「下次提醒」会按过期游标算出已经提醒过的 N 点。
+              void refresh().then(() => {
+                const latest =
+                  useTimers.getState().timers.find(x => x.id === t.id) ?? t;
+                setEditing(latest);
+                setFormOpen(true);
+              });
             }}
             onDelete={t => setDeleting(t)}
             onAnchor={anchor}
