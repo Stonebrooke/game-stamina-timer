@@ -73,7 +73,7 @@ pub fn add_timer(store: State<SharedStore>, input: NewTimer) -> Result<StaminaTi
         last_update_ts: now, // 锚定到创建时刻
         notify_on_full: input.notify_on_full,
         notify_every_n: input.notify_every_n,
-        notified_up_to: input.current_stamina, // 从锚点开始计里程碑
+        notified_up_to: input.current_stamina, // 去重基线：只表示"已通知到当前值"，不是 N 网格原点
         full_notified: false,
         color: input.color,
         created_at: now,
@@ -91,6 +91,8 @@ pub fn add_timer(store: State<SharedStore>, input: NewTimer) -> Result<StaminaTi
 /// - 改了恢复速率/上限（但没改当前体力）→ 用现有锚点公式算出真实当前体力作为新锚点值，
 ///   避免「新速率 × 旧锚点」导致体力突跳；
 /// - 都没改 → 保留原锚点时间戳与通知态。
+///
+/// cursor（notified_up_to）同步设为该值，仅用于去重；里程碑按绝对 N 网格计算。
 fn merge_update(existing: &StaminaTimer, timer: StaminaTimer, now: i64) -> StaminaTimer {
     let mut next = timer;
     let current_changed = (existing.current_stamina - next.current_stamina).abs() > f64::EPSILON;
@@ -99,13 +101,13 @@ fn merge_update(existing: &StaminaTimer, timer: StaminaTimer, now: i64) -> Stami
 
     if current_changed {
         next.last_update_ts = now;
-        next.notified_up_to = next.current_stamina;
+        next.notified_up_to = next.current_stamina; // 新周期去重基线；下次按绝对 N 网格找 > 当前值的倍数
         next.full_notified = false;
     } else if rate_changed || max_changed {
         let real = crate::timer::current_stamina_of(existing, now).clamp(0.0, next.max_stamina);
         next.current_stamina = real;
         next.last_update_ts = now;
-        next.notified_up_to = real;
+        next.notified_up_to = real; // 同上
         next.full_notified = false;
     } else {
         next.last_update_ts = existing.last_update_ts;
@@ -187,7 +189,7 @@ pub fn anchor_timer(
             .ok_or_else(|| "计时器不存在".to_string())?;
         t.current_stamina = current_stamina;
         t.last_update_ts = now_ms();
-        t.notified_up_to = current_stamina;
+        t.notified_up_to = current_stamina; // 去重基线；绝对 N 网格由 timer::pending_milestones 计算
         t.full_notified = false;
         Ok(t.clone())
     })?;

@@ -16,6 +16,8 @@ interface TimersState {
   error: string | null;
 
   load: () => Promise<void>;
+  /** 静默刷新：同步后端通知线程推进的游标，不切换 loading、不弹错误 */
+  refresh: () => Promise<void>;
   add: (input: NewTimer) => Promise<void>;
   update: (timer: StaminaTimer) => Promise<void>;
   remove: (id: string) => Promise<void>;
@@ -38,6 +40,15 @@ export const useTimers = create<TimersState>()((set) => ({
       set({ timers, loading: false });
     } catch (e) {
       set({ loading: false, error: String(e) });
+    }
+  },
+
+  refresh: async () => {
+    try {
+      const timers = await api().listTimers();
+      set({ timers });
+    } catch {
+      /* 静默失败：保留现有列表，编辑仍可用旧值 */
     }
   },
 

@@ -4,16 +4,25 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { useTimers } from "./useTimers";
 import type { StaminaTimer } from "../lib/types";
 
-vi.mock("../api/timers", () => ({
-  inTauri: () => false,
-  api: () => ({
-    listTimers: vi.fn(async () => []),
+const { mockApi } = vi.hoisted(() => ({
+  mockApi: {
+    listTimers: vi.fn(async (): Promise<StaminaTimer[]> => []),
     addTimer: vi.fn(),
     updateTimer: vi.fn(),
     deleteTimer: vi.fn(),
     anchorTimer: vi.fn()
-  })
+  }
 }));
+
+vi.mock("../api/timers", () => ({
+  inTauri: () => false,
+  api: () => mockApi
+}));
+
+beforeEach(() => {
+  mockApi.listTimers.mockReset();
+  mockApi.listTimers.mockResolvedValue([]);
+});
 
 function sampleTimer(): StaminaTimer {
   return {
@@ -48,6 +57,26 @@ describe("useTimers.tick (UI 刷新，通知已下沉后端)", () => {
     // listTimers mock 返回空，load 后 timers 为空、无错误
     await useTimers.getState().load();
     expect(useTimers.getState().timers).toEqual([]);
+    expect(useTimers.getState().error).toBeNull();
+  });
+});
+
+describe("useTimers.refresh（静默同步后端通知游标）", () => {
+  it("刷新后用后端最新数据替换 timers，且不切换 loading", async () => {
+    const fresh = { ...sampleTimer(), notifiedUpTo: 180 };
+    mockApi.listTimers.mockResolvedValueOnce([fresh]);
+    await useTimers.getState().refresh();
+    expect(useTimers.getState().timers).toEqual([fresh]);
+    expect(useTimers.getState().loading).toBe(false);
+    expect(useTimers.getState().error).toBeNull();
+  });
+
+  it("刷新失败时保留旧列表且不弹错误", async () => {
+    const old = sampleTimer();
+    useTimers.setState({ timers: [old], error: null });
+    mockApi.listTimers.mockRejectedValueOnce(new Error("boom"));
+    await useTimers.getState().refresh();
+    expect(useTimers.getState().timers).toEqual([old]);
     expect(useTimers.getState().error).toBeNull();
   });
 });

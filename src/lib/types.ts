@@ -19,9 +19,9 @@ export interface StaminaTimer {
   lastUpdateTs: number;
   /** 满体力时通知 */
   notifyOnFull: boolean;
-  /** 每恢复 N 点通知（相对锚点；0 = 关闭） */
+  /** 绝对 N 点里程碑：体力达到 N、2N、3N… 时通知（0 = 关闭） */
   notifyEveryN: number;
-  /** 已通知到的最高里程碑值（去重用） */
+  /** 已通知到的最大值（去重游标；不是里程碑网格原点） */
   notifiedUpTo: number;
   /** 本周期是否已通知过「满」 */
   fullNotified: boolean;

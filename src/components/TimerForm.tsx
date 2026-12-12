@@ -96,6 +96,28 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
 
   const set = (patch: Partial<FormState>) => setForm(f => ({ ...f, ...patch }));
 
+  const n = Number(form.notifyEveryN);
+  const cur = Number(form.currentStamina);
+  const max = Number(form.maxStamina);
+  // 编辑态：未改当前体力且速率/上限不变时，后端保留 notifiedUpTo 游标；
+  // 改了当前体力（或新建）则重置为表单值；仅改速率/上限时后端按旧锚点重算，此处不模拟。
+  const cursor =
+    editing && initial && Math.abs(cur - initial.currentStamina) <= Number.EPSILON
+      ? Math.max(0, initial.notifiedUpTo)
+      : Math.max(0, cur);
+  const nextReminder =
+    Number.isFinite(n) && n > 0 && Number.isFinite(cur)
+      ? (Math.floor(cursor / n) + 1) * n
+      : null;
+  const reminderHint =
+    nextReminder === null
+      ? null
+      : Number.isFinite(max) && max > 0 && nextReminder > max
+        ? n > max
+          ? "N 超出体力上限，本周期不会触发里程碑提醒"
+          : `下一个里程碑 ${nextReminder} 点超出上限 ${max}，本周期不会触发里程碑提醒`
+        : `下次提醒：${nextReminder} 点`;
+
   return (
     <div className="modal-mask" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
@@ -158,7 +180,7 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
             />
           </label>
           <label className="field">
-            <span>每 N 点提醒（0=关）</span>
+            <span>每 N 点提醒（达到 N、2N… 时；0=关）</span>
             <input
               type="number"
               min={0}
@@ -167,6 +189,12 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
             />
           </label>
         </div>
+
+        {reminderHint && (
+          <div style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 4 }}>
+            {reminderHint}
+          </div>
+        )}
 
         <label className="field field-inline">
           <input

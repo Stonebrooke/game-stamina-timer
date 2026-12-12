@@ -60,15 +60,29 @@ export function fullAtTs(t: StaminaTimer): number {
 }
 
 /**
- * 每 N 点里程碑判定（语义：相对锚点，每恢复 N 点提醒一次）。
- * 返回本次应触发通知的里程碑值列表（可能因长时间睡眠跨多个）。
+ * 绝对 N 点里程碑（N、2N、3N…）。
+ * notifiedUpTo 仅是"已通知到的最大值"去重游标，不是网格原点；
+ * 这样 N=180、当前 10 时第一次触发是 180，而不是 190。
  */
 export function pendingMilestones(t: StaminaTimer, now: number): number[] {
-  if (!t.notifyEveryN || t.notifyEveryN <= 0) return [];
+  const n = t.notifyEveryN;
+  if (!Number.isFinite(n) || n <= 0) return [];
   const cur = computeCurrent(t, now);
+  const cursor =
+    Number.isFinite(t.notifiedUpTo) && t.notifiedUpTo > 0 ? t.notifiedUpTo : 0;
+  if (cur <= cursor) return [];
+  // 下一个严格大于游标的 N 的整数倍；while 防御浮点边界
+  let k = Math.floor(cursor / n) + 1;
+  let v = k * n;
+  while (v <= cursor) {
+    k += 1;
+    v = k * n;
+  }
   const out: number[] = [];
-  for (let v = t.notifiedUpTo + t.notifyEveryN; v <= cur; v += t.notifyEveryN) {
+  while (v <= cur) {
     out.push(v);
+    k += 1;
+    v = k * n;
   }
   return out;
 }
