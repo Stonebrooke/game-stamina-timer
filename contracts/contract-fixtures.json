@@ -27,6 +27,29 @@
         "nowOffsetMs": 28800000,
         "expected": [120, 140, 160, 180]
       }
+    },
+    {
+      "id": "absolute-n-non-multiple-anchor",
+      "timer": {
+        "recoverMsPerPoint": 480000,
+        "maxStamina": 500,
+        "currentStamina": 10,
+        "lastUpdateTs": 1000000,
+        "notifyOnFull": true,
+        "notifyEveryN": 180,
+        "notifiedUpTo": 10,
+        "color": "#4a9eff"
+      },
+      "currentCases": [
+        { "nowOffsetMs": 0, "expected": 10 },
+        { "nowOffsetMs": 81600000, "expected": 180 },
+        { "nowOffsetMs": 86400000, "expected": 190 },
+        { "nowOffsetMs": 172800000, "expected": 370 }
+      ],
+      "pendingMilestones": {
+        "nowOffsetMs": 86400000,
+        "expected": [180]
+      }
     }
   ]
 }

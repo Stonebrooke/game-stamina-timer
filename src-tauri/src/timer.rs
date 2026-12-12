@@ -31,9 +31,9 @@ pub struct StaminaTimer {
     /// epoch ms
     pub last_update_ts: i64,
     pub notify_on_full: bool,
-    /// 每恢复 N 点通知（相对锚点；0 = 关闭）
+    /// 绝对 N 点里程碑：体力达到 N、2N、3N… 时通知（0 = 关闭）
     pub notify_every_n: f64,
-    /// 已通知到的最高里程碑值（去重用）
+    /// 已通知到的最大值（去重游标；不是里程碑网格原点）
     pub notified_up_to: f64,
     pub full_notified: bool,
     pub color: String,
@@ -161,22 +161,42 @@ pub fn is_full(t: &StaminaTimer, now: i64) -> bool {
     current_stamina_of(t, now) >= t.max_stamina
 }
 
-/// 相对锚点的每 N 点里程碑（返回应触发通知的值列表；可能因长睡眠跨多个）
+/// 绝对 N 点里程碑（N、2N、3N…）。
+/// `notified_up_to` 仅是“已通知到的最大值”去重游标，**不是**里程碑网格原点；
+/// 这样 N=180、当前 10 时第一次触发是 180，而不是 190。
+/// 返回所有 `> notified_up_to` 且 `<= 当前体力` 的 N 的整数倍（升序；可能跨多个）。
 pub fn pending_milestones(t: &StaminaTimer, now: i64) -> Vec<f64> {
-    if t.notify_every_n <= 0.0 {
+    let n = t.notify_every_n;
+    if !n.is_finite() || n <= 0.0 {
         return Vec::new();
     }
     let cur = current_stamina_of(t, now);
+    // 脏游标（负数/非有限）退化为 0，保证网格从 N 开始
+    let cursor = if t.notified_up_to.is_finite() && t.notified_up_to > 0.0 {
+        t.notified_up_to
+    } else {
+        0.0
+    };
+    if cur <= cursor {
+        return Vec::new();
+    }
+    // 下一个严格大于游标的 N 的整数倍；while 防御浮点边界（如 179.9999999）
+    let mut k = (cursor / n).floor() + 1.0;
+    let mut v = k * n;
+    while v <= cursor {
+        k += 1.0;
+        v = k * n;
+    }
     let mut out = Vec::new();
-    let mut v = t.notified_up_to + t.notify_every_n;
     while v <= cur {
         out.push(v);
-        v += t.notify_every_n;
+        k += 1.0;
+        v = k * n;
     }
     out
 }
 
-/// 本次应发的通知：(是否为满通知, 最新里程碑值)。None = 无。
+/// 本次应发的通知：(是否为满通知, 最新绝对 N 里程碑值)。None = 无。
 /// 后端通知线程与单测共用此决策，保证去重一致（P0-1/P1-1）。
 pub fn notification_due(t: &StaminaTimer, now: i64) -> Option<(bool, f64)> {
     let full = is_full(t, now);
@@ -194,7 +214,7 @@ pub fn notification_due(t: &StaminaTimer, now: i64) -> Option<(bool, f64)> {
 mod tests {
     use super::*;
 
-    /// 从 contracts/contract-fixtures.json 读取 baseline timer（与 TS 端 makeTimer 同源，
+    /// 从 contracts/contract-fixtures.json 读取任意公式样本（与 TS 端 makeTimer 同源，
     /// 消除双端 fixture 默认值重复，T3 收口）。fixture 仅含公式相关字段；
     /// id/name/full_notified/created_at 等非公式字段在双端各自以固定值补齐。
     fn fixtures_json() -> serde_json::Value {
@@ -202,12 +222,11 @@ mod tests {
         serde_json::from_str(raw).expect("contract-fixtures.json 解析失败")
     }
 
-    fn baseline_timer() -> StaminaTimer {
-        let fixtures = fixtures_json();
-        let t = &fixtures["formulaSamples"][0]["timer"];
+    fn timer_from_sample(fixtures: &serde_json::Value, idx: usize) -> StaminaTimer {
+        let t = &fixtures["formulaSamples"][idx]["timer"];
         StaminaTimer {
-            id: "t1".into(),
-            name: "测试游戏".into(),
+            id: format!("t{idx}"),
+            name: format!("测试游戏{idx}"),
             recover_ms_per_point: t["recoverMsPerPoint"].as_f64().expect("recoverMsPerPoint"),
             max_stamina: t["maxStamina"].as_f64().expect("maxStamina"),
             current_stamina: t["currentStamina"].as_f64().expect("currentStamina"),
@@ -219,6 +238,11 @@ mod tests {
             color: t["color"].as_str().expect("color").to_string(),
             created_at: 0,
         }
+    }
+
+    fn baseline_timer() -> StaminaTimer {
+        let f = fixtures_json();
+        timer_from_sample(&f, 0)
     }
 
     fn valid() -> StaminaTimer {
@@ -303,8 +327,11 @@ mod tests {
     }
 
     #[test]
-    fn pending_milestones_relative_to_anchor() {
+    fn pending_milestones_baseline_fixture() {
         // 里程碑契约来自 contract-fixtures.json（R3：与 TS 端同源，单一真源）
+        // baseline 的锚点 100 恰好是 N=20 的整数倍，绝对/相对结果相同；
+        // 真正区分语义的是 absolute-n-non-multiple-anchor 样本与
+        // pending_milestones_fires_at_n_not_at_n_plus_anchor。
         let t = valid();
         let fixtures = fixtures_json();
         let pm = &fixtures["formulaSamples"][0]["pendingMilestones"];
@@ -316,6 +343,139 @@ mod tests {
             .map(|x| x.as_f64().expect("expected 元素"))
             .collect();
         assert_eq!(pending_milestones(&t, t.last_update_ts + off), expected);
+    }
+
+    #[test]
+    fn pending_milestones_absolute_n_fixture() {
+        let f = fixtures_json();
+        let samples = f["formulaSamples"]
+            .as_array()
+            .expect("formulaSamples 应为数组");
+        let s = samples
+            .get(1)
+            .expect("需要 absolute-n-non-multiple-anchor 样本");
+        let t = timer_from_sample(&f, 1);
+
+        for c in s["currentCases"].as_array().expect("currentCases 应为数组") {
+            let off = c["nowOffsetMs"].as_i64().expect("nowOffsetMs");
+            let expected = c["expected"].as_f64().expect("expected");
+            assert_eq!(
+                current_stamina_of(&t, t.last_update_ts + off),
+                expected,
+                "absolute-n 样本 currentCases 不符: nowOffsetMs={off}"
+            );
+        }
+
+        let pm = &s["pendingMilestones"];
+        let now = t.last_update_ts + pm["nowOffsetMs"].as_i64().expect("nowOffsetMs");
+        let expected: Vec<f64> = pm["expected"]
+            .as_array()
+            .expect("expected 应为数组")
+            .iter()
+            .map(|x| x.as_f64().expect("expected 元素"))
+            .collect();
+        assert_eq!(pending_milestones(&t, now), expected);
+    }
+
+    #[test]
+    fn pending_milestones_fires_at_n_not_at_n_plus_anchor() {
+        let mut t = valid(); // baseline: rate 360_000, last_update_ts = 1_000_000
+        t.current_stamina = 10.0;
+        t.notified_up_to = 10.0;
+        t.notify_every_n = 180.0;
+        t.max_stamina = 500.0;
+        let t0 = t.last_update_ts;
+        let at = |points: i64| t0 + points * 360_000;
+
+        assert_eq!(pending_milestones(&t, at(0)), Vec::<f64>::new());
+        assert_eq!(pending_milestones(&t, at(169)), Vec::<f64>::new()); // cur = 179
+        assert_eq!(pending_milestones(&t, at(170)), vec![180.0]); // cur = 180
+        assert_eq!(pending_milestones(&t, at(180)), vec![180.0]); // cur = 190
+        assert_eq!(pending_milestones(&t, at(349)), vec![180.0]); // cur = 359
+        assert_eq!(pending_milestones(&t, at(350)), vec![180.0, 360.0]); // cur = 360
+    }
+
+    #[test]
+    fn notification_due_fires_at_n_not_n_plus_anchor() {
+        let mut t = valid();
+        t.current_stamina = 10.0;
+        t.notified_up_to = 10.0;
+        t.notify_every_n = 180.0;
+        t.max_stamina = 500.0; // 故意让 max 远离，避免回满分支干扰
+        let t0 = t.last_update_ts;
+
+        assert_eq!(notification_due(&t, t0 + 169 * 360_000), None); // cur = 179
+        assert_eq!(
+            notification_due(&t, t0 + 170 * 360_000),
+            Some((false, 180.0)) // cur = 180，必须在 N 触发
+        );
+        assert_eq!(
+            notification_due(&t, t0 + 180 * 360_000),
+            Some((false, 180.0)) // cur = 190，仍然报 180，不是 190
+        );
+    }
+
+    #[test]
+    fn pending_milestones_does_not_repeat_exact_multiple() {
+        let mut t = valid();
+        t.current_stamina = 180.0;
+        t.notified_up_to = 180.0;
+        t.notify_every_n = 180.0;
+        t.max_stamina = 500.0;
+
+        assert!(pending_milestones(&t, t.last_update_ts).is_empty()); // cur = 180
+        assert_eq!(
+            pending_milestones(&t, t.last_update_ts + 180 * 360_000),
+            vec![360.0] // cur = 360
+        );
+    }
+
+    #[test]
+    fn pending_milestones_old_cursor_skips_passed_multiple() {
+        let mut t = valid();
+        t.current_stamina = 190.0;
+        t.notified_up_to = 190.0; // 旧算法 cursor = C + N
+        t.notify_every_n = 180.0;
+        t.max_stamina = 500.0;
+        let t0 = t.last_update_ts;
+        assert!(pending_milestones(&t, t0).is_empty()); // 180 已越过，不补发
+        assert_eq!(pending_milestones(&t, t0 + 170 * 360_000), vec![360.0]);
+    }
+
+    #[test]
+    fn pending_milestones_n_above_max_never_fires() {
+        let mut t = valid();
+        t.current_stamina = 0.0;
+        t.notified_up_to = 0.0;
+        t.notify_every_n = 260.0;
+        t.max_stamina = 240.0; // cur 永远被 clamp 到 240 < 260
+        assert!(pending_milestones(&t, t.last_update_ts + 999_999_999).is_empty());
+    }
+
+    #[test]
+    fn pending_milestones_n_equals_max_includes_max() {
+        let mut t = valid();
+        t.current_stamina = 0.0;
+        t.notified_up_to = 0.0;
+        t.notify_every_n = 240.0;
+        t.max_stamina = 240.0;
+        assert_eq!(
+            pending_milestones(&t, t.last_update_ts + 240 * 360_000),
+            vec![240.0]
+        );
+    }
+
+    #[test]
+    fn pending_milestones_negative_cursor_starts_at_n() {
+        let mut t = valid();
+        t.current_stamina = 0.0;
+        t.notified_up_to = -5.0; // load 不校验，脏数据防御
+        t.notify_every_n = 180.0;
+        t.max_stamina = 500.0;
+        assert_eq!(
+            pending_milestones(&t, t.last_update_ts + 180 * 360_000),
+            vec![180.0]
+        );
     }
 
     #[test]
