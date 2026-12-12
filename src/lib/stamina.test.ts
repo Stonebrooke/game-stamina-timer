@@ -132,7 +132,7 @@ describe("fullAtTs", () => {
   });
 });
 
-describe("pendingMilestones（相对锚点，每恢复 N 点）", () => {
+describe("pendingMilestones（绝对 N 点：N、2N、3N…）", () => {
   it("未跨里程碑时为空", () => {
     const t = makeTimer();
     // 恢复 10 点 < 20
@@ -167,6 +167,53 @@ describe("pendingMilestones（相对锚点，每恢复 N 点）", () => {
   it("时钟回拨时不产生里程碑", () => {
     const t = makeTimer();
     expect(pendingMilestones(t, t.lastUpdateTs - 999_999)).toEqual([]);
+  });
+
+  it("锚点不是 N 的整数倍时，到 N 就触发（不再 N+锚点）", () => {
+    const t = makeTimer({
+      recoverMsPerPoint: 480_000,
+      maxStamina: 500,
+      currentStamina: 10,
+      notifiedUpTo: 10,
+      notifyEveryN: 180
+    });
+    const at = (points: number) => t.lastUpdateTs + points * 480_000;
+    expect(pendingMilestones(t, at(169))).toEqual([]); // cur 179
+    expect(pendingMilestones(t, at(170))).toEqual([180]); // cur 180
+    expect(pendingMilestones(t, at(180))).toEqual([180]); // cur 190
+    expect(pendingMilestones(t, at(350))).toEqual([180, 360]); // cur 360
+  });
+
+  it("精确倍数不重复", () => {
+    const t = makeTimer({
+      recoverMsPerPoint: 480_000,
+      maxStamina: 500,
+      currentStamina: 180,
+      notifiedUpTo: 180,
+      notifyEveryN: 180
+    });
+    expect(pendingMilestones(t, t.lastUpdateTs)).toEqual([]); // cur 180
+    expect(pendingMilestones(t, t.lastUpdateTs + 180 * 480_000)).toEqual([360]);
+  });
+
+  it("N 大于上限时永不触发", () => {
+    const t = makeTimer({
+      currentStamina: 0,
+      notifiedUpTo: 0,
+      notifyEveryN: 260,
+      maxStamina: 240
+    });
+    expect(pendingMilestones(t, t.lastUpdateTs + 240 * 360_000)).toEqual([]);
+  });
+
+  it("N 等于上限时包含上限（回满分支由后端优先）", () => {
+    const t = makeTimer({
+      currentStamina: 0,
+      notifiedUpTo: 0,
+      notifyEveryN: 240,
+      maxStamina: 240
+    });
+    expect(pendingMilestones(t, t.lastUpdateTs + 240 * 360_000)).toEqual([240]);
   });
 });
 
