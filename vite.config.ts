@@ -12,6 +12,11 @@ export default defineConfig({
     emptyOutDir: false
   },
   server: {
+    // 显式绑定 IPv4 回环：vite 默认 host=localhost，在本机被解析成 ::1 时只会监听
+    // [::1]:1420（netstat 里看不到 0.0.0.0 / 127.0.0.1），而 WebView2 打开 devUrl 的
+    // http://localhost:1420 可能走 127.0.0.1，两者不一致时页面会报 ERR_CONNECTION_REFUSED。
+    // 绑 127.0.0.1 而不是 0.0.0.0/true：仅本机可访问，不把 dev server 暴露到局域网。
+    host: "127.0.0.1",
     port: 1420,
     strictPort: true,
     watch: {
