@@ -34,6 +34,9 @@ jobs:
       - name: Lint (ESLint)
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Verify version sync (package.json / Cargo.toml / tauri.conf.json)
         run: |
           V=$(node -p "require('./package.json').version")

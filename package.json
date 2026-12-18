@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "oxlint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "tauri": "tauri"
   },
   "dependencies": {
