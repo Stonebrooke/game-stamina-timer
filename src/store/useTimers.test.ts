@@ -10,13 +10,13 @@ const { mockApi } = vi.hoisted(() => ({
     addTimer: vi.fn(),
     updateTimer: vi.fn(),
     deleteTimer: vi.fn(),
-    anchorTimer: vi.fn()
-  }
+    anchorTimer: vi.fn(),
+  },
 }));
 
 vi.mock("../api/timers", () => ({
   inTauri: () => false,
-  api: () => mockApi
+  api: () => mockApi,
 }));
 
 beforeEach(() => {
@@ -37,7 +37,7 @@ function sampleTimer(): StaminaTimer {
     notifiedUpTo: 100,
     fullNotified: false,
     color: "#fff",
-    createdAt: 0
+    createdAt: 0,
   };
 }
 

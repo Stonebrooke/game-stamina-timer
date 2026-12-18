@@ -1,10 +1,5 @@
 import { memo, useState } from "react";
-import {
-  formatDuration,
-  isFull,
-  msUntilFullFrom,
-  msUntilNext
-} from "../lib/stamina";
+import { formatDuration, isFull, msUntilFullFrom, msUntilNext } from "../lib/stamina";
 import type { StaminaTimer } from "../lib/types";
 import { useCurrent, useNow } from "../store/useTimers";
 import CircularProgress from "./CircularProgress";
@@ -69,11 +64,7 @@ function TimerCard({ timer, onEdit, onDelete, onAnchor }: Props) {
       </div>
 
       <div className="card-body">
-        <CircularProgress
-          progress={current / timer.maxStamina}
-          color={timer.color}
-          full={full}
-        >
+        <CircularProgress progress={current / timer.maxStamina} color={timer.color} full={full}>
           <div className="ring-value">
             <span className="ring-current">{current}</span>
             <span className="ring-max">/ {timer.maxStamina}</span>
@@ -87,9 +78,7 @@ function TimerCard({ timer, onEdit, onDelete, onAnchor }: Props) {
           </div>
           <div className="time-row">
             <span className="time-label">下一点</span>
-            <span className="time-value">
-              {nextMs === null ? "—" : formatDuration(nextMs)}
-            </span>
+            <span className="time-value">{nextMs === null ? "—" : formatDuration(nextMs)}</span>
           </div>
         </div>
       </div>

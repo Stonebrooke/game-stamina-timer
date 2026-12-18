@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  isPermissionGranted,
-  requestPermission
-} from "@tauri-apps/plugin-notification";
+import { isPermissionGranted, requestPermission } from "@tauri-apps/plugin-notification";
 import { api, inTauri } from "../api/timers";
 import type { AppSettings } from "../lib/types";
 
@@ -204,7 +201,7 @@ export default function SettingsModal({ onClose, onDataChanged }: Props) {
           style={{
             marginTop: 12,
             borderTop: "1px solid var(--border)",
-            paddingTop: 12
+            paddingTop: 12,
           }}
         >
           <div style={{ fontWeight: 600, marginBottom: 8 }}>关闭窗口行为</div>
@@ -269,8 +266,14 @@ export default function SettingsModal({ onClose, onDataChanged }: Props) {
         {dataMsg && <div className="settings-msg">{dataMsg}</div>}
 
         <div className="settings-note">
-          <p>· 关闭窗口默认最小化到托盘（不退出）；选择「退出程序」且未勾选「不再确认」时，关闭会弹一次确认。</p>
-          <p>· 安装版（开始菜单启动）通知才可弹出：Windows 设置 &gt; 系统 &gt; 通知 &gt; 游戏体力恢复计时器 需开启，并关闭专注助手拦截。</p>
+          <p>
+            ·
+            关闭窗口默认最小化到托盘（不退出）；选择「退出程序」且未勾选「不再确认」时，关闭会弹一次确认。
+          </p>
+          <p>
+            · 安装版（开始菜单启动）通知才可弹出：Windows 设置 &gt; 系统 &gt; 通知 &gt;
+            游戏体力恢复计时器 需开启，并关闭专注助手拦截。
+          </p>
           <p>· 数据保存在本机应用数据目录（timers.json / settings.json），完全离线可用。</p>
           <p>· 导入按 id 合并：同 id 覆盖，新 id 追加；非法文件整体拒绝。</p>
           <p>· 退出请使用托盘菜单「退出」，或关闭窗口按所选行为执行。</p>

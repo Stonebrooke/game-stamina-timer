@@ -27,7 +27,7 @@ interface TimersState {
   clearError: () => void;
 }
 
-export const useTimers = create<TimersState>()((set) => ({
+export const useTimers = create<TimersState>()(set => ({
   timers: [],
   now: Date.now(),
   loading: true,
@@ -95,7 +95,7 @@ export const useTimers = create<TimersState>()((set) => ({
   // UI 刷新时钟源：仅推进 now。通知判定已由 Rust 后端线程负责（P1-1）。
   tick: () => set({ now: Date.now() }),
 
-  clearError: () => set({ error: null })
+  clearError: () => set({ error: null }),
 }));
 
 /** 单一时钟订阅源：叶子组件用它订阅 now，避免 App 整树重渲染（架构审查 ②） */

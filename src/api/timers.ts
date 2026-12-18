@@ -7,7 +7,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import {
   disable as autostartDisable,
   enable as autostartEnable,
-  isEnabled as autostartIsEnabled
+  isEnabled as autostartIsEnabled,
 } from "@tauri-apps/plugin-autostart";
 import type { AppSettings, NewTimer, StaminaTimer, TimersFile } from "../lib/types";
 
@@ -57,7 +57,7 @@ const tauriApi = {
   setAppSettings: (settings: AppSettings) => invoke<void>("set_app_settings", { settings }),
   testNotification: () => invoke<string>("test_notification"),
   checkNotificationSupport: () => invoke<string>("check_notification_support"),
-  exitApp: () => invoke<void>("exit_app")
+  exitApp: () => invoke<void>("exit_app"),
 };
 
 /* ---------------- 浏览器 localStorage mock（仅预览用） ---------------- */
@@ -91,7 +91,7 @@ const mockApi = {
       notifiedUpTo: input.currentStamina,
       fullNotified: false,
       createdAt: now,
-      ...input
+      ...input,
     };
     file.timers.push(timer);
     mockWrite(file);
@@ -172,7 +172,8 @@ const mockApi = {
           // 此处仅做基础结构校验，避免重复实现业务规则导致双源漂移（架构审查 ⑤）。
           for (const t of parsed.timers) {
             if (typeof t.id !== "string" || !t.id) throw new Error("存在缺少 id 的计时器");
-            if (typeof t.name !== "string" || !t.name.trim()) throw new Error("存在缺少名称的计时器");
+            if (typeof t.name !== "string" || !t.name.trim())
+              throw new Error("存在缺少名称的计时器");
           }
           const file = mockRead();
           for (const t of parsed.timers) {
@@ -217,7 +218,7 @@ const mockApi = {
   },
   async exitApp(): Promise<void> {
     // 浏览器预览无退出概念；桌面应用由 Rust exit_app 处理
-  }
+  },
 };
 
 /** 按运行环境选择通道 */

@@ -7,7 +7,7 @@ import {
   fullAtTs,
   pendingMilestones,
   isFull,
-  formatDuration
+  formatDuration,
 } from "./stamina";
 import type { StaminaTimer } from "./types";
 
@@ -26,7 +26,7 @@ function makeTimer(overrides: Partial<StaminaTimer> = {}): StaminaTimer {
     fullNotified: false,
     color: "#4a9eff",
     createdAt: 0,
-    ...overrides
+    ...overrides,
   };
 }
 
@@ -148,9 +148,7 @@ describe("pendingMilestones（绝对 N 点：N、2N、3N…）", () => {
   it("长睡眠跨多个里程碑，全部列出（调用方合并通知）", () => {
     const t = makeTimer();
     // 8 小时 = 80 点 → 120/140/160/180
-    expect(pendingMilestones(t, t.lastUpdateTs + 8 * 3_600_000)).toEqual([
-      120, 140, 160, 180
-    ]);
+    expect(pendingMilestones(t, t.lastUpdateTs + 8 * 3_600_000)).toEqual([120, 140, 160, 180]);
   });
 
   it("里程碑封顶于上限", () => {
@@ -175,7 +173,7 @@ describe("pendingMilestones（绝对 N 点：N、2N、3N…）", () => {
       maxStamina: 500,
       currentStamina: 10,
       notifiedUpTo: 10,
-      notifyEveryN: 180
+      notifyEveryN: 180,
     });
     const at = (points: number) => t.lastUpdateTs + points * 480_000;
     expect(pendingMilestones(t, at(169))).toEqual([]); // cur 179
@@ -190,7 +188,7 @@ describe("pendingMilestones（绝对 N 点：N、2N、3N…）", () => {
       maxStamina: 500,
       currentStamina: 180,
       notifiedUpTo: 180,
-      notifyEveryN: 180
+      notifyEveryN: 180,
     });
     expect(pendingMilestones(t, t.lastUpdateTs)).toEqual([]); // cur 180
     expect(pendingMilestones(t, t.lastUpdateTs + 180 * 480_000)).toEqual([360]);
@@ -201,7 +199,7 @@ describe("pendingMilestones（绝对 N 点：N、2N、3N…）", () => {
       currentStamina: 0,
       notifiedUpTo: 0,
       notifyEveryN: 260,
-      maxStamina: 240
+      maxStamina: 240,
     });
     expect(pendingMilestones(t, t.lastUpdateTs + 240 * 360_000)).toEqual([]);
   });
@@ -211,7 +209,7 @@ describe("pendingMilestones（绝对 N 点：N、2N、3N…）", () => {
       currentStamina: 0,
       notifiedUpTo: 0,
       notifyEveryN: 240,
-      maxStamina: 240
+      maxStamina: 240,
     });
     expect(pendingMilestones(t, t.lastUpdateTs + 240 * 360_000)).toEqual([240]);
   });

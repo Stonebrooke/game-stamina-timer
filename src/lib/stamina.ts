@@ -8,8 +8,7 @@
  */
 import type { StaminaTimer } from "./types";
 
-const clamp = (v: number, lo: number, hi: number): number =>
-  Math.min(hi, Math.max(lo, v));
+const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 /**
  * 安全速率：无效速率（<=0 或非有限）一律退化为 Infinity。
@@ -68,8 +67,7 @@ export function pendingMilestones(t: StaminaTimer, now: number): number[] {
   const n = t.notifyEveryN;
   if (!Number.isFinite(n) || n <= 0) return [];
   const cur = computeCurrent(t, now);
-  const cursor =
-    Number.isFinite(t.notifiedUpTo) && t.notifiedUpTo > 0 ? t.notifiedUpTo : 0;
+  const cursor = Number.isFinite(t.notifiedUpTo) && t.notifiedUpTo > 0 ? t.notifiedUpTo : 0;
   if (cur <= cursor) return [];
   // 下一个严格大于游标的 N 的整数倍；while 防御浮点边界
   let k = Math.floor(cursor / n) + 1;

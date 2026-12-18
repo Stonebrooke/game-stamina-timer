@@ -18,7 +18,7 @@ export default function CircularProgress({
   strokeWidth = 10,
   color,
   full = false,
-  children
+  children,
 }: Props) {
   const r = (size - strokeWidth) / 2;
   const c = 2 * Math.PI * r;

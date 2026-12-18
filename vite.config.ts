@@ -9,7 +9,7 @@ export default defineConfig({
   // 本机沙箱拦截目录删除（safe-delete 钩子），emptyOutDir 会触发 rmSync(dist) 失败；
   // 关闭后构建产物带哈希，旧文件残留无害。清理用「mv dist 备份目录」而非删除。
   build: {
-    emptyOutDir: false
+    emptyOutDir: false,
   },
   server: {
     // 显式绑定 IPv4 回环：vite 默认 host=localhost，在本机被解析成 ::1 时只会监听
@@ -20,11 +20,11 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     watch: {
-      ignored: ["**/src-tauri/**"]
-    }
+      ignored: ["**/src-tauri/**"],
+    },
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}"]
-  }
+    include: ["src/**/*.test.{ts,tsx}"],
+  },
 });
