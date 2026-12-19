@@ -139,8 +139,7 @@ export default function App() {
               // 后端通知线程只推进持久化游标、不推前端；打开编辑前静默拉一次最新值，
               // 否则「下次提醒」会按过期游标算出已经提醒过的 N 点。
               void refresh().then(() => {
-                const latest =
-                  useTimers.getState().timers.find(x => x.id === t.id) ?? t;
+                const latest = useTimers.getState().timers.find(x => x.id === t.id) ?? t;
                 setEditing(latest);
                 setFormOpen(true);
               });
@@ -170,9 +169,7 @@ export default function App() {
         <div className="modal-mask" onClick={() => setDeleting(null)}>
           <div className="modal modal-sm" onClick={e => e.stopPropagation()}>
             <h2>删除计时器</h2>
-            <p>
-              确定删除「{deleting.name}」吗？删除后不可恢复。
-            </p>
+            <p>确定删除「{deleting.name}」吗？删除后不可恢复。</p>
             <div className="modal-actions">
               <button className="btn" onClick={() => setDeleting(null)}>
                 取消

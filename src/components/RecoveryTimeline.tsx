@@ -27,7 +27,7 @@ const STEPS = [
   12 * 3_600_000,
   86_400_000,
   2 * 86_400_000,
-  7 * 86_400_000
+  7 * 86_400_000,
 ];
 
 function pickStep(rangeMs: number): number {
@@ -101,20 +101,18 @@ export default function RecoveryTimeline({ timers }: Props) {
   const entries = timers.map(t => ({
     t,
     full: isFull(t, now),
-    fullAt: fullAtTs(t)
+    fullAt: fullAtTs(t),
   }));
 
   const pending = entries.filter(e => !e.full);
   const height = AXIS_H + entries.length * ROW_H + 8;
 
   // 全部已满：短轴占位
-  const rangeEnd =
-    pending.length > 0 ? Math.max(...pending.map(e => e.fullAt)) : now + 3_600_000;
+  const rangeEnd = pending.length > 0 ? Math.max(...pending.map(e => e.fullAt)) : now + 3_600_000;
   const range = Math.max(rangeEnd - now, 60_000);
   const step = pickStep(range);
 
-  const x = (ts: number) =>
-    GUTTER + ((ts - now) / range) * (WIDTH - GUTTER - RIGHT_PAD);
+  const x = (ts: number) => GUTTER + ((ts - now) / range) * (WIDTH - GUTTER - RIGHT_PAD);
 
   // 刻度：从 now 之后第一个 step 整数倍开始，跳过与 now 线重合的刻度
   const firstTick = Math.ceil(now / step) * step;
@@ -168,12 +166,7 @@ export default function RecoveryTimeline({ timers }: Props) {
           stroke="var(--text-muted)"
           strokeWidth={1.5}
         />
-        <text
-          x={GUTTER - 8}
-          y={AXIS_H - 12}
-          textAnchor="end"
-          className="tl-now"
-        >
+        <text x={GUTTER - 8} y={AXIS_H - 12} textAnchor="end" className="tl-now">
           现在
         </text>
 
@@ -205,9 +198,9 @@ export default function RecoveryTimeline({ timers }: Props) {
                 stroke="var(--surface)"
                 strokeWidth={2}
               >
-              <title>
-                {`${e.t.name} · ${e.full ? "已回满" : `${formatDuration(e.fullAt - now)} 后回满`}`}
-              </title>
+                <title>
+                  {`${e.t.name} · ${e.full ? "已回满" : `${formatDuration(e.fullAt - now)} 后回满`}`}
+                </title>
               </circle>
               <text
                 x={label.x}

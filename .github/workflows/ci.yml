@@ -34,6 +34,9 @@ jobs:
       - name: Lint (ESLint)
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Verify version sync (package.json / Cargo.toml / tauri.conf.json)
         run: |
           V=$(node -p "require('./package.json').version")
@@ -108,7 +111,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Lint workflow files with actionlint
-        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816  # v2.3.0
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
         with:
           version: v1.7.12
           fail-on-error: true

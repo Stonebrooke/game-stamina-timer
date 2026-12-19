@@ -29,7 +29,7 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
     currentStamina: "0",
     notifyOnFull: true,
     notifyEveryN: "0",
-    color: DEFAULT_COLOR
+    color: DEFAULT_COLOR,
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +43,7 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
         currentStamina: String(initial.currentStamina),
         notifyOnFull: initial.notifyOnFull,
         notifyEveryN: String(initial.notifyEveryN),
-        color: initial.color
+        color: initial.color,
       });
     }
   }, [initial]);
@@ -56,7 +56,7 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
       name: p.label,
       secondsPerPoint: String(p.secondsPerPoint),
       maxStamina: String(p.maxStamina),
-      color: p.color
+      color: p.color,
     }));
   };
 
@@ -66,7 +66,8 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
     const current = Number(form.currentStamina);
     const everyN = Number(form.notifyEveryN);
 
-    if (!form.name.trim() || form.name.trim().length > 50) return setError("名称不能为空且不超过 50 字");
+    if (!form.name.trim() || form.name.trim().length > 50)
+      return setError("名称不能为空且不超过 50 字");
     if (!(seconds >= 1)) return setError("每点恢复时间（秒）必须 ≥ 1");
     if (!(max >= 1)) return setError("体力上限必须 >= 1");
     if (!(current >= 0 && current <= max)) return setError(`当前体力必须在 0-${max} 之间`);
@@ -79,7 +80,7 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
       currentStamina: current,
       notifyOnFull: form.notifyOnFull,
       notifyEveryN: everyN,
-      color: form.color
+      color: form.color,
     };
 
     setBusy(true);
@@ -106,9 +107,7 @@ export default function TimerForm({ initial, onSubmit, onClose }: Props) {
       ? Math.max(0, initial.notifiedUpTo)
       : Math.max(0, cur);
   const nextReminder =
-    Number.isFinite(n) && n > 0 && Number.isFinite(cur)
-      ? (Math.floor(cursor / n) + 1) * n
-      : null;
+    Number.isFinite(n) && n > 0 && Number.isFinite(cur) ? (Math.floor(cursor / n) + 1) * n : null;
   const reminderHint =
     nextReminder === null
       ? null

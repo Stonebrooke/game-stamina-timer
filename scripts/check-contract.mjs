@@ -62,11 +62,11 @@ for (const [rustName, tsName] of pairs) {
   const tsF = tsInterfaceFields(tsTypes, tsName).sort();
   const rustSet = new Set(rustF);
   const tsSet = new Set(tsF);
-  const missing = [...tsSet].filter((f) => !rustSet.has(f));
-  const extra = [...rustSet].filter((f) => !tsSet.has(f));
+  const missing = [...tsSet].filter(f => !rustSet.has(f));
+  const extra = [...rustSet].filter(f => !tsSet.has(f));
   if (missing.length || extra.length) {
     fail(
-      `${rustName}: 字段不一致\n  TS 缺(应在 Rust): ${missing.join(", ") || "无"}\n  Rust 多(应在 TS): ${extra.join(", ") || "无"}`
+      `${rustName}: 字段不一致\n  TS 缺(应在 Rust): ${missing.join(", ") || "无"}\n  Rust 多(应在 TS): ${extra.join(", ") || "无"}`,
     );
   }
   console.log(`[contract] ${rustName}: ${rustF.length} 字段一致 ✓`);
@@ -89,20 +89,17 @@ const tsColors = quotedHex(tsPresets, /export const COLOR_POOL[\s\S]*?\];/);
 
 const rustSet = new Set(rustColors);
 const tsSet = new Set(tsColors);
-const missC = [...tsSet].filter((c) => !rustSet.has(c));
-const extraC = [...rustSet].filter((c) => !tsSet.has(c));
+const missC = [...tsSet].filter(c => !rustSet.has(c));
+const extraC = [...rustSet].filter(c => !tsSet.has(c));
 if (rustColors.length !== tsColors.length || missC.length || extraC.length) {
   fail(
-    `色板不一致\n  Rust(${rustColors.length}): ${rustColors.join(" ")}\n  TS(${tsColors.length}): ${tsColors.join(" ")}\n  TS 缺: ${missC.join(",") || "无"}\n  Rust 多: ${extraC.join(",") || "无"}`
+    `色板不一致\n  Rust(${rustColors.length}): ${rustColors.join(" ")}\n  TS(${tsColors.length}): ${tsColors.join(" ")}\n  TS 缺: ${missC.join(",") || "无"}\n  Rust 多: ${extraC.join(",") || "无"}`,
   );
 }
 console.log(`[contract] 色板: ${rustColors.length} 色一致 ✓`);
 
 // —— 公式契约 fixture 校验（R3：双源公式期望值单一真源，提升为 CI 门禁）——
-const fixturesRaw = readFileSync(
-  resolve(root, "contracts/contract-fixtures.json"),
-  "utf8"
-);
+const fixturesRaw = readFileSync(resolve(root, "contracts/contract-fixtures.json"), "utf8");
 const fixtures = JSON.parse(fixturesRaw);
 if (!Array.isArray(fixtures.formulaSamples) || fixtures.formulaSamples.length === 0) {
   fail("contract-fixtures.json: formulaSamples 必须为非空数组");
@@ -117,14 +114,12 @@ if (!Array.isArray(baseline.currentCases) || baseline.currentCases.length === 0)
 // baseline.timer 字段必须是 StaminaTimer 接口字段的子集（防止 fixture 漂移）
 const timerFields = tsInterfaceFields(tsTypes, "StaminaTimer");
 const baselineKeys = Object.keys(baseline.timer);
-const unknownKeys = baselineKeys.filter((k) => !timerFields.includes(k));
+const unknownKeys = baselineKeys.filter(k => !timerFields.includes(k));
 if (unknownKeys.length) {
-  fail(
-    `contract-fixtures.json: baseline.timer 含非 StaminaTimer 字段: ${unknownKeys.join(", ")}`
-  );
+  fail(`contract-fixtures.json: baseline.timer 含非 StaminaTimer 字段: ${unknownKeys.join(", ")}`);
 }
 console.log(
-  `[contract] 公式 fixture: ${baseline.currentCases.length} 用例 / timer 字段 ${baselineKeys.length} 项与 StaminaTimer 对齐 ✓`
+  `[contract] 公式 fixture: ${baseline.currentCases.length} 用例 / timer 字段 ${baselineKeys.length} 项与 StaminaTimer 对齐 ✓`,
 );
 
 console.log("[contract] 全部契约校验通过 ✓");

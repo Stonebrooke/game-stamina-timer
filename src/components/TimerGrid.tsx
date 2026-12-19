@@ -27,13 +27,7 @@ export default function TimerGrid({ timers, onEdit, onDelete, onAnchor, onAdd }:
   return (
     <div className="grid">
       {timers.map(t => (
-        <TimerCard
-          key={t.id}
-          timer={t}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onAnchor={onAnchor}
-        />
+        <TimerCard key={t.id} timer={t} onEdit={onEdit} onDelete={onDelete} onAnchor={onAnchor} />
       ))}
     </div>
   );

@@ -14,13 +14,9 @@ export default function OverviewBar({ timers }: Props) {
 
   const fullCount = timers.filter(t => isFull(t, now)).length;
   const pending = timers.filter(t => !isFull(t, now));
-  const soonest = pending.length
-    ? Math.min(...pending.map(t => msUntilFullFrom(t, now)))
-    : null;
+  const soonest = pending.length ? Math.min(...pending.map(t => msUntilFullFrom(t, now))) : null;
   const soonestTimer = pending.length
-    ? pending.reduce((a, b) =>
-        msUntilFullFrom(a, now) <= msUntilFullFrom(b, now) ? a : b
-      )
+    ? pending.reduce((a, b) => (msUntilFullFrom(a, now) <= msUntilFullFrom(b, now) ? a : b))
     : null;
 
   return (
@@ -34,9 +30,7 @@ export default function OverviewBar({ timers }: Props) {
         <span className="overview-label">已回满</span>
       </div>
       <div className="overview-item">
-        <span className="overview-num">
-          {soonest === null ? "—" : formatDuration(soonest)}
-        </span>
+        <span className="overview-num">{soonest === null ? "—" : formatDuration(soonest)}</span>
         <span className="overview-label">
           {soonestTimer ? `最快回满 · ${soonestTimer.name}` : "最快回满"}
         </span>

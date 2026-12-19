@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'WebView2 fixed version (should match webview2.json + vendored file).'
+        description: "WebView2 fixed version (should match webview2.json + vendored file)."
         required: false
-        default: '151.0.4129.78'
+        default: "151.0.4129.78"
       arch:
-        description: 'Target architecture.'
+        description: "Target architecture."
         required: false
-        default: 'x64'
+        default: "x64"
 permissions:
   contents: read
 

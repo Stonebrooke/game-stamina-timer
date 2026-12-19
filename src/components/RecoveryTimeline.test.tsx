@@ -10,7 +10,7 @@ import type { StaminaTimer } from "../lib/types";
 /** 受控时钟：mock 后的 useNow 读取此值 */
 const ctx = { now: 0 };
 vi.mock("../store/useTimers", () => ({
-  useNow: () => ctx.now
+  useNow: () => ctx.now,
 }));
 
 // vi.mock 在 import 之前被提升生效，故下方导入拿到的是 mock 版 useNow
@@ -40,7 +40,7 @@ function makeTimer(now: number, rangeMs: number): StaminaTimer {
     notifiedUpTo: 0,
     fullNotified: false,
     color: "#4a9eff",
-    createdAt: 0
+    createdAt: 0,
   };
 }
 
@@ -74,9 +74,7 @@ describe("RecoveryTimeline 刻度密度（grill-me B1/B2：2h 档落点）", () 
     const rangeMs = 23 * 3_600_000;
     ctx.now = now;
 
-    const html = renderToStaticMarkup(
-      <RecoveryTimeline timers={[makeTimer(now, rangeMs)]} />
-    );
+    const html = renderToStaticMarkup(<RecoveryTimeline timers={[makeTimer(now, rangeMs)]} />);
     const ticks = getTicks(html);
 
     // 23h / 2h = 11 个刻度（now+2h … now+22h）
@@ -104,9 +102,7 @@ describe("RecoveryTimeline 刻度密度（grill-me B1/B2：2h 档落点）", () 
     const rangeMs = 13 * 3_600_000;
     ctx.now = now;
 
-    const html = renderToStaticMarkup(
-      <RecoveryTimeline timers={[makeTimer(now, rangeMs)]} />
-    );
+    const html = renderToStaticMarkup(<RecoveryTimeline timers={[makeTimer(now, rangeMs)]} />);
     const ticks = getTicks(html);
 
     // 13h / 2h = 6 个刻度（now+2h … now+12h）
@@ -126,9 +122,7 @@ describe("RecoveryTimeline 左边界（grill-me B4：nearNow 守卫）", () => {
     const rangeMs = 23 * 3_600_000;
     ctx.now = now;
 
-    const html = renderToStaticMarkup(
-      <RecoveryTimeline timers={[makeTimer(now, rangeMs)]} />
-    );
+    const html = renderToStaticMarkup(<RecoveryTimeline timers={[makeTimer(now, rangeMs)]} />);
     const ticks = getTicks(html);
     expect(ticks.length).toBeGreaterThan(0);
 
@@ -145,9 +139,7 @@ describe("RecoveryTimeline 左边界（grill-me B4：nearNow 守卫）", () => {
     const rangeMs = 23 * 3_600_000;
     ctx.now = now;
 
-    const html = renderToStaticMarkup(
-      <RecoveryTimeline timers={[makeTimer(now, rangeMs)]} />
-    );
+    const html = renderToStaticMarkup(<RecoveryTimeline timers={[makeTimer(now, rangeMs)]} />);
     const ticks = getTicks(html);
 
     // 首刻度是 now+2h（距 now 线 ≈49px），应为居中

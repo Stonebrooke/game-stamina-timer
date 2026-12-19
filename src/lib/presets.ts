@@ -5,11 +5,41 @@
 import type { GamePreset } from "./types";
 
 export const GAME_PRESETS: GamePreset[] = [
-  { label: "绝区零", resourceName: "电量", maxStamina: 240, secondsPerPoint: 360, color: "#7c5cff" },
-  { label: "原神", resourceName: "原粹树脂", maxStamina: 200, secondsPerPoint: 480, color: "#4a9eff" },
-  { label: "崩坏：星穹铁道", resourceName: "开拓力", maxStamina: 300, secondsPerPoint: 360, color: "#e8a33d" },
-  { label: "鸣潮", resourceName: "结晶波片", maxStamina: 240, secondsPerPoint: 360, color: "#3dc8c0" },
-  { label: "明日方舟", resourceName: "理智", maxStamina: 210, secondsPerPoint: 360, color: "#8a9199" }
+  {
+    label: "绝区零",
+    resourceName: "电量",
+    maxStamina: 240,
+    secondsPerPoint: 360,
+    color: "#7c5cff",
+  },
+  {
+    label: "原神",
+    resourceName: "原粹树脂",
+    maxStamina: 200,
+    secondsPerPoint: 480,
+    color: "#4a9eff",
+  },
+  {
+    label: "崩坏：星穹铁道",
+    resourceName: "开拓力",
+    maxStamina: 300,
+    secondsPerPoint: 360,
+    color: "#e8a33d",
+  },
+  {
+    label: "鸣潮",
+    resourceName: "结晶波片",
+    maxStamina: 240,
+    secondsPerPoint: 360,
+    color: "#3dc8c0",
+  },
+  {
+    label: "明日方舟",
+    resourceName: "理智",
+    maxStamina: 210,
+    secondsPerPoint: 360,
+    color: "#8a9199",
+  },
 ];
 
 /**
@@ -38,7 +68,7 @@ export const COLOR_POOL: string[] = [
   "#c4b5fd",
   "#fda4af",
   "#7dd3fc",
-  "#86efac"
+  "#86efac",
 ];
 
 /** 新建计时器默认配色（与品牌主色 --primary 一致，避免默认跳到暖色首选项） */
